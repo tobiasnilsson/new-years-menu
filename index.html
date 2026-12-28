@@ -253,4 +253,86 @@
 		}
 	})();
 </script>
+<style>
+	.cookie-banner {
+		position: fixed;
+		left: 16px;
+		right: 16px;
+		bottom: 16px;
+		z-index: 1000001;
+		max-width: 760px;
+		margin: 0 auto;
+		padding: 18px;
+		border: 1px solid rgba(255,255,255,.18);
+		border-radius: 10px;
+		background: #18130f;
+		color: #fff;
+		box-shadow: 0 12px 40px rgba(0,0,0,.45);
+		font-family: Manrope, sans-serif;
+	}
+	.cookie-banner[hidden] { display: none; }
+	.cookie-banner p { margin: 0 0 14px; color: #ddd4c8; line-height: 1.5; }
+	.cookie-banner-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+	.cookie-banner button {
+		border: 1px solid #c9a66b;
+		border-radius: 6px;
+		padding: 9px 14px;
+		cursor: pointer;
+		font: inherit;
+	}
+	.cookie-banner button:first-child { background: #c9a66b; color: #18130f; }
+	.cookie-banner button:last-child { background: transparent; color: #fff; }
+</style>
+<section id="cookie-banner" class="cookie-banner" role="dialog" aria-labelledby="cookie-banner-title" aria-describedby="cookie-banner-description" hidden>
+	<strong id="cookie-banner-title">Cookies på Nyårsmeny</strong>
+	<p id="cookie-banner-description">Vi använder nödvändiga tekniker för att sidan ska fungera. Analytiska cookies används endast om du godkänner dem.</p>
+	<div class="cookie-banner-actions">
+		<button id="accept-cookies" type="button">Tillåt analytiska cookies</button>
+		<button id="reject-cookies" type="button">Endast nödvändiga</button>
+	</div>
+</section>
+<script>
+	(() => {
+		const storageKey = 'nyarsmeny-cookie-consent';
+		const banner = document.getElementById('cookie-banner');
+		const gaMeta = document.querySelector('meta[name="ga-measurement-id"]');
+		const measurementId = gaMeta?.content?.trim() || '';
+		const validMeasurementId = /^G-[A-Z0-9]+$/i.test(measurementId);
+		let consent;
+		try { consent = localStorage.getItem(storageKey); } catch {}
+
+		window.dataLayer = window.dataLayer || [];
+		window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+		window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied' });
+
+		function loadGoogleAnalytics() {
+			if (!validMeasurementId || document.querySelector('script[data-ga4="' + measurementId + '"]')) return;
+			window.gtag('js', new Date());
+			window.gtag('config', measurementId);
+			const script = document.createElement('script');
+			script.async = true;
+			script.dataset.ga4 = measurementId;
+			script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+			document.head.appendChild(script);
+		}
+
+		function saveConsent(value) {
+			try { localStorage.setItem(storageKey, value); } catch {}
+			banner.hidden = true;
+			window.gtag('consent', 'update', { analytics_storage: value === 'accepted' ? 'granted' : 'denied' });
+			window.dispatchEvent(new CustomEvent('cookie-consent', { detail: { analytics: value === 'accepted' } }));
+			if (value === 'accepted') loadGoogleAnalytics();
+		}
+
+		document.getElementById('accept-cookies').addEventListener('click', () => saveConsent('accepted'));
+		document.getElementById('reject-cookies').addEventListener('click', () => saveConsent('rejected'));
+
+		if (consent === 'accepted' || consent === 'rejected') {
+			window.gtag('consent', 'update', { analytics_storage: consent === 'accepted' ? 'granted' : 'denied' });
+			if (consent === 'accepted') loadGoogleAnalytics();
+		} else {
+			banner.hidden = false;
+		}
+	})();
+</script>
 </body></html>
