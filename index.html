@@ -305,6 +305,16 @@
 		window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
 		window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied' });
 
+		function loadGoogleTagManager() {
+			if (document.querySelector('script[data-gtm="GTM-T9DKFCQ6"]')) return;
+			window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+			const script = document.createElement('script');
+			script.async = true;
+			script.dataset.gtm = 'GTM-T9DKFCQ6';
+			script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-T9DKFCQ6';
+			document.head.appendChild(script);
+		}
+
 		function loadGoogleAnalytics() {
 			if (!validMeasurementId || document.querySelector('script[data-ga4="' + measurementId + '"]')) return;
 			window.gtag('js', new Date());
@@ -321,7 +331,10 @@
 			banner.hidden = true;
 			window.gtag('consent', 'update', { analytics_storage: value === 'accepted' ? 'granted' : 'denied' });
 			window.dispatchEvent(new CustomEvent('cookie-consent', { detail: { analytics: value === 'accepted' } }));
-			if (value === 'accepted') loadGoogleAnalytics();
+			if (value === 'accepted') {
+				loadGoogleTagManager();
+				loadGoogleAnalytics();
+			}
 		}
 
 		document.getElementById('accept-cookies').addEventListener('click', () => saveConsent('accepted'));
@@ -329,7 +342,10 @@
 
 		if (consent === 'accepted' || consent === 'rejected') {
 			window.gtag('consent', 'update', { analytics_storage: consent === 'accepted' ? 'granted' : 'denied' });
-			if (consent === 'accepted') loadGoogleAnalytics();
+			if (consent === 'accepted') {
+				loadGoogleTagManager();
+				loadGoogleAnalytics();
+			}
 		} else {
 			banner.hidden = false;
 		}
